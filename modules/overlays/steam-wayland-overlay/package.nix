@@ -5,9 +5,11 @@
   libGL,
   libX11,
   libffi,
+  libxcursor,
   libxext,
   libxfixes,
   libxkbcommon,
+  libxrandr,
   pkg-config,
   stdenv,
   vulkan-headers,
@@ -54,9 +56,12 @@ stdenv.mkDerivation (rec {
     libGL
     libX11
     libffi
+    # Bridge dlopens these at runtime; only their headers are needed here.
+    libxcursor
     libxext
     libxfixes
     libxkbcommon
+    libxrandr
     vulkan-headers
     wayland
   ];
