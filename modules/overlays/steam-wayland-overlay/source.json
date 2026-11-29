@@ -1,7 +1,7 @@
 {
-  "version": "unstable-2026-11-02",
-  "rev": "167f19de053d90e4a2d3155941d7fb7f06194804",
-  "hash": "sha256-De7s0G6pk5bFoDi654HywHMSnW2vIRB9Cy28B2K1wBc=",
+  "version": "unstable-2026-11-29",
+  "rev": "1112d61074b03f17392fc1b0c7dd4aa2907c422e",
+  "hash": "sha256-BLyopxHNtPJgM0zuSgshHtgtHpzl3eQzFhstlzSknjI=",
   "vkrootsRev": "20733b938267dcac60f6ac105dbb757f9cc8df9c",
   "vkrootsHash": "sha256-2al+yXK56aye4+p3dCV6Fd5rinGbYz92bwCaJB+Jsl0=",
   "overlayPaths": [
