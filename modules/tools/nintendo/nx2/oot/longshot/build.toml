@@ -1,7 +1,7 @@
 [[icedos.repositories]]
 url = "github:icedos/gaming"
 fetchDependencies = false
-modules = ["hookshot"]
+modules = ["longshot"]
 
 [icedos.system]
 version = "26.05"

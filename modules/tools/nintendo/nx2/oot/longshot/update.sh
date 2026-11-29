@@ -14,41 +14,44 @@ CORE="${ICEDOS_CORE:-$REPO_ROOT/.icedos-core}"
 # shellcheck source=/dev/null
 . "$CORE/lib/update-lib.sh"
 
-PIN="$SCRIPT_DIR/source.json"
-REPO="Hookshot/Hookshot"
-BASE="https://git.notrexed.dev/$REPO"
+# update_pin REPO ASSET_PREFIX PIN: pins the latest stable release's x86_64 AppImage.
+update_pin() {
+  local repo=$1 prefix=$2 pin=$3
 
-main() {
-  banner "hookshot updater"
-
-  info "Finding latest $REPO release..."
+  info "Finding latest $repo release..."
   local tag
-  tag=$(curl -sfL "https://git.notrexed.dev/api/v1/repos/$REPO/releases/latest" | jq -r '.tag_name // ""')
-  [ -n "$tag" ] || error "no release found"
+  tag=$(curl -sfL "https://git.magicbean.dev/api/v1/repos/$repo/releases/latest" | jq -r '.tag_name // ""')
+  [ -n "$tag" ] || error "no release found for $repo"
   info "  Latest: $tag"
 
   local current
-  current=$(read_pin "$PIN" .rev)
+  current=$(read_pin "$pin" .rev)
   if [ "$tag" = "$current" ]; then
     info "  Already up to date ($tag)"
     return
   fi
   info "  Current: ${current:-none}"
 
-  local url="$BASE/releases/download/$tag/Hookshot-$tag-x86_64.AppImage"
+  local url="https://git.magicbean.dev/$repo/releases/download/$tag/$prefix-$tag-x86_64.AppImage"
 
   info "  Hashing AppImage..."
   local hash
   hash=$(prefetch_file "$url" || echo "")
   local version="${tag#v}"
-  require_nonempty "hookshot" "$version" "$url" "$hash"
+  require_nonempty "$repo" "$version" "$url" "$hash"
   info "  Hash: $hash"
 
   jq -n --arg version "$version" --arg rev "$tag" --arg url "$url" --arg hash "$hash" \
     '{version: $version, rev: $rev, url: $url, hash: $hash}' \
-    | write_pin "$PIN"
+    | write_pin "$pin"
 
   info "  Updated: $version"
+}
+
+main() {
+  banner "longshot updater"
+  update_pin MagicBeanDev/Longshot Longshot "$SCRIPT_DIR/source.json"
+  update_pin MagicBeanDev/LongshotLauncher LongshotLauncher "$SCRIPT_DIR/launcher.json"
 }
 
 main "$@"

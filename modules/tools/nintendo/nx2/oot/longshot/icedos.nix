@@ -9,16 +9,16 @@
         {
           nixpkgs.overlays = [
             (final: super: {
-              hookshot = final.callPackage ./package.nix {
+              longshot = final.callPackage ./package.nix {
                 inherit (icedosLib.packaging) installDesktopEntry;
               };
             })
           ];
 
-          environment.systemPackages = [ pkgs.hookshot ];
+          environment.systemPackages = [ pkgs.longshot ];
         }
       )
     ];
 
-  meta.name = "hookshot";
+  meta.name = "longshot";
 }

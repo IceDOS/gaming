@@ -1,4 +1,4 @@
-name: Update Hookshot
+name: Update Longshot
 
 # Thin wrapper: all logic lives in .github/workflows/module-update.yml. The
 # updater opens a PR and cache-server's external build gates the merge.
@@ -13,8 +13,8 @@ jobs:
   update:
     uses: ./.github/workflows/module-update.yml
     with:
-      module: hookshot
-      paths: modules/tools/nintendo/nx2/oot/hookshot
-      command: nix-shell modules/tools/nintendo/nx2/oot/hookshot/update.sh
-      version-file: modules/tools/nintendo/nx2/oot/hookshot/source.json
+      module: longshot
+      paths: modules/tools/nintendo/nx2/oot/longshot
+      command: nix-shell modules/tools/nintendo/nx2/oot/longshot/update.sh
+      version-file: modules/tools/nintendo/nx2/oot/longshot/source.json
     secrets: inherit
