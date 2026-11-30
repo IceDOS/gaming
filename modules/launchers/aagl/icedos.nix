@@ -1,4 +1,10 @@
-{ lib, icedosLib, ... }:
+{
+  cfg ? config,
+  config,
+  lib,
+  icedosLib,
+  ...
+}:
 
 {
   options.icedos.gaming.aagl =
@@ -17,14 +23,17 @@
       launchers = mkStrListOption { default = launchers; };
     };
 
-  inputs.aagl = {
-    url = "github:ezKEa/aagl-gtk-on-nix";
-    inputs.nixpkgs.follows = "nixpkgs";
+  # AAGL is only pulled in when a launcher is configured.
+  inputs = lib.optionalAttrs (cfg.gaming.aagl.launchers != [ ]) {
+    aagl = {
+      url = "github:ezKEa/aagl-gtk-on-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs.nixosModules =
     { inputs, ... }:
-    [
+    lib.optionals (inputs ? aagl) [
       inputs.aagl.nixosModules.default
       (
         {
