@@ -22,8 +22,11 @@ main() {
 
   info "Finding latest $REPO release..."
   local tag
+  # The asset check skips the rolling "nightly" tag and releases without a Linux AppImage.
   tag=$(gh_api "https://api.github.com/repos/$REPO/releases?per_page=30" \
-    | jq -r '[.[] | select(.draft | not)] | first | .tag_name // ""')
+    | jq -r '[.[] | select(.draft | not)
+        | select(.tag_name as $t | any(.assets[]; .name == "Savage_Wind-\($t | ltrimstr("v"))-x86_64.AppImage"))]
+      | first | .tag_name // ""')
   [ -n "$tag" ] || error "no release found"
   info "  Latest: $tag"
 
