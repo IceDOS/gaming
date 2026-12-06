@@ -112,19 +112,27 @@ in
     # Their numbers are whatever was free (KWin can hold :0 and :1), so see resolve_gamescope_displays.
     gs_x0=""
     gs_x1=""
-    # Match each X root's GAMESCOPE_PID against the gamescope unit's cgroup.
+    # Match each X root's GAMESCOPE_PID against the gamescope unit's main pid. Its cgroup
+    # is not usable on its own: ananicy-cpp moves realtime processes (gamescope runs --rt)
+    # to the root cgroup with cgroup_realtime_workaround, so a live gamescope leaves the
+    # unit cgroup within a second of starting.
     resolve_gamescope_displays() {
-      local cg s d pid id
+      local mainpid cg s d pid id
       gs_x0=""
       gs_x1=""
+      mainpid="$(systemctl --user show -p MainPID --value ${gamescopeUnit} 2>/dev/null || true)"
+      case "$mainpid" in "" | 0 | *[!0-9]*) mainpid="" ;; esac
       cg="$(systemctl --user show -p ControlGroup --value ${gamescopeUnit} 2>/dev/null || true)"
-      [ -n "$cg" ] && [ -r "/sys/fs/cgroup$cg/cgroup.procs" ] || return 1
+      [ -n "$mainpid" ] || [ -n "$cg" ] || return 1
       for s in /tmp/.X11-unix/X*; do
         [ -S "$s" ] || continue
         d=":''${s##*/X}"
         pid="$(DISPLAY="$d" timeout 2 xprop -root GAMESCOPE_PID 2>/dev/null | sed -n 's/^.*= //p' || true)"
         case "$pid" in "" | *[!0-9]*) continue ;; esac
-        grep -qx "$pid" "/sys/fs/cgroup$cg/cgroup.procs" 2>/dev/null || continue
+        if [ "$pid" != "$mainpid" ]; then
+          [ -n "$cg" ] || continue
+          grep -qx "$pid" "/sys/fs/cgroup$cg/cgroup.procs" 2>/dev/null || continue
+        fi
         id="$(DISPLAY="$d" timeout 2 xprop -root GAMESCOPE_XWAYLAND_SERVER_ID 2>/dev/null | sed -n 's/^.*= //p' || true)"
         case "$id" in
           0) gs_x0="$d" ;;
@@ -140,7 +148,8 @@ in
         resolve_gamescope_displays && return 0
         sleep 0.1
       done
-      echo "sunshine-headless: gamescope's Xwayland displays not found (no X root carries its GAMESCOPE_PID)" >&2
+      echo "sunshine-headless: gamescope's Xwayland displays not found" \
+        "(no X root's GAMESCOPE_PID is the unit MainPID or in its cgroup)" >&2
       return 1
     }
 
