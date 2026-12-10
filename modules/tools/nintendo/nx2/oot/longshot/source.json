@@ -1,6 +1,6 @@
 {
-  "version": "3.2.0",
-  "rev": "v3.2.0",
-  "url": "https://git.magicbean.dev/MagicBeanDev/Longshot/releases/download/v3.2.0/Longshot-v3.2.0-x86_64.AppImage",
-  "hash": "sha256-cLgmmwPIv9SDhffLGLwKSTmFIZ5mRdHu8QSuk80fJQY="
+  "version": "4.1.0",
+  "rev": "v4.1.0",
+  "url": "https://git.magicbean.dev/MagicBeanDev/Longshot/releases/download/v4.1.0/longshot-builder-v4.1.0-linux-x64",
+  "hash": "sha256-CB/BopksrYzLtFU0M1cTs4XXAVxmckgYMr8kyhweUj8="
 }

@@ -14,9 +14,9 @@ CORE="${ICEDOS_CORE:-$REPO_ROOT/.icedos-core}"
 # shellcheck source=/dev/null
 . "$CORE/lib/update-lib.sh"
 
-# update_pin REPO ASSET_PREFIX PIN: pins the latest stable release's x86_64 AppImage.
+# update_pin REPO ASSET_PREFIX ASSET_SUFFIX PIN: pins the latest stable release's ASSET_PREFIX-<tag>ASSET_SUFFIX.
 update_pin() {
-  local repo=$1 prefix=$2 pin=$3
+  local repo=$1 prefix=$2 suffix=$3 pin=$4
 
   info "Finding latest $repo release..."
   local tag
@@ -32,9 +32,9 @@ update_pin() {
   fi
   info "  Current: ${current:-none}"
 
-  local url="https://git.magicbean.dev/$repo/releases/download/$tag/$prefix-$tag-x86_64.AppImage"
+  local url="https://git.magicbean.dev/$repo/releases/download/$tag/$prefix-$tag$suffix"
 
-  info "  Hashing AppImage..."
+  info "  Hashing $prefix-$tag$suffix..."
   local hash
   hash=$(prefetch_file "$url" || echo "")
   local version="${tag#v}"
@@ -50,8 +50,9 @@ update_pin() {
 
 main() {
   banner "longshot updater"
-  update_pin MagicBeanDev/Longshot Longshot "$SCRIPT_DIR/source.json"
-  update_pin MagicBeanDev/LongshotLauncher LongshotLauncher "$SCRIPT_DIR/launcher.json"
+  # Since v4 the builder ships as a bare ELF binary; the launcher is still an AppImage.
+  update_pin MagicBeanDev/Longshot longshot-builder -linux-x64 "$SCRIPT_DIR/source.json"
+  update_pin MagicBeanDev/LongshotLauncher LongshotLauncher -x86_64.AppImage "$SCRIPT_DIR/launcher.json"
 }
 
 main "$@"
