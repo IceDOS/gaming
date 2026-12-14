@@ -67,7 +67,7 @@
 
           # StateDirectory gets baseNameOf stateDir, so a deeper path would create a
           # different directory than SHADNET_HOME and ReadWritePaths point at.
-          stateDirOk = stateDir == "/var/lib/" + builtins.baseNameOf stateDir;
+          stateDirOk = stateDir == "/var/lib/" + baseNameOf stateDir;
 
           pkg = pkgs.shadnet-p2p;
 
@@ -122,7 +122,7 @@
               Type = "simple";
               # LAN-reachable network service, so run it unprivileged and sandboxed.
               DynamicUser = true;
-              StateDirectory = builtins.baseNameOf stateDir;
+              StateDirectory = baseNameOf stateDir;
               ReadWritePaths = [ stateDir ];
               ProtectSystem = "strict";
               ProtectHome = true;

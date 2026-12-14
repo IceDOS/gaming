@@ -30,7 +30,7 @@ let
     hash = source.vkrootsHash;
   };
 in
-stdenv.mkDerivation (rec {
+stdenv.mkDerivation rec {
   pname = "steam-overlay-wayland";
   inherit (source) version;
 
@@ -96,4 +96,4 @@ stdenv.mkDerivation (rec {
     ldd_out=$(ldd "$out/lib/libVkLayer_GE_Wayland_SteamOverlay.so")
     ! grep -q 'not found' <<<"$ldd_out"
   '';
-})
+}
