@@ -6,9 +6,9 @@
     "hash": "sha256-iD9VQ+SP8u37B38EeO6hQh21cUjxvbXg32gOiK1xFGw="
   },
   "prerelease": {
-    "version": "0.7",
-    "rev": "0.7",
-    "url": "https://github.com/deadinside28/bloodborne_pc/releases/download/0.7/Bloodborne-bbport-0.7-x86_64.AppImage",
-    "hash": "sha256-iD9VQ+SP8u37B38EeO6hQh21cUjxvbXg32gOiK1xFGw="
+    "version": "0.8-pre1",
+    "rev": "0.8-pre1",
+    "url": "https://github.com/deadinside28/bloodborne_pc/releases/download/0.8-pre1/Bloodborne-bbport-x86_64.AppImage",
+    "hash": "sha256-rzLF9oGHdmC3Sbd3iT0e/+nqOK0VH6ZNsJSdxGc/QoY="
   }
 }
