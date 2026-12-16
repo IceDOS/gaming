@@ -45,29 +45,58 @@ asset_hash() {
   fi
 }
 
+# GitHub's sha256 digest of the release asset (hex, "" when the API has none).
+# Computed on upload, so it catches a replaced asset without downloading it.
+asset_digest() {
+  local tag="$1"
+
+  gh_api "https://api.github.com/repos/$REPO/releases/tags/$tag" \
+    | jq -r --arg re "$ASSET_RE" '[.assets[] | select(.name | test($re))] | first | .digest // ""' \
+    | sed -n 's/^sha256://p'
+}
+
 # update_channel CHANNEL TAG — pins TAG under .CHANNEL in source.json.
 update_channel() {
   local channel="$1" tag="$2"
 
   info "[$channel] Latest: $tag"
 
-  local current
+  local current current_hash
   current=$(read_pin "$PIN" ".$channel.rev")
+  current_hash=$(read_pin "$PIN" ".$channel.hash")
+
+  local hash=""
   if [ "$tag" = "$current" ]; then
-    info "  Already up to date ($tag)"
-    return
+    # An asset can be re-uploaded under an existing tag (a prerelease binary
+    # replaced in place keeps the URL and moves the bytes). Trusting the tag left
+    # a stale hash that fails every build as a fixed-output mismatch, so compare
+    # GitHub's digest of the asset to the pin.
+    local digest
+    digest=$(asset_digest "$tag")
+    if [ -z "$digest" ]; then
+      info "  Already up to date ($tag; API has no asset digest to check the hash)"
+      return
+    fi
+    hash=$(to_sri "$digest")
+    if [ "$hash" = "$current_hash" ]; then
+      info "  Already up to date ($tag)"
+      return
+    fi
+    info "  Asset replaced under $tag (hash $current_hash -> $hash)"
+  else
+    info "  Current: ${current:-none}"
   fi
-  info "  Current: ${current:-none}"
 
   local url
   url=$(gh_release_asset_url "$REPO" "$tag" "$ASSET_RE")
   [ -n "$url" ] || error "release $tag has no asset matching $ASSET_RE"
 
-  info "  Computing hash..."
-  local hash
-  hash=$(asset_hash "$tag" "$url" || echo "")
+  if [ -z "$hash" ]; then
+    info "  Computing hash..."
+    hash=$(asset_hash "$tag" "$url" || echo "")
+    info "  Hash: $hash"
+  fi
   require_nonempty "bbport ($channel)" "$tag" "$url" "$hash"
-  info "  Hash: $hash"
 
   local pin='{}'
   [ -f "$PIN" ] && pin=$(cat "$PIN")
