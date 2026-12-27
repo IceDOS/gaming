@@ -1,6 +1,6 @@
 --- a/src/steamcompmgr.cpp
 +++ b/src/steamcompmgr.cpp
-@@ -140,6 +140,8 @@
+@@ -146,6 +146,8 @@
  
  bool ShouldDrawCursor();
  
@@ -9,7 +9,7 @@
  std::atomic<uint32_t> g_unCurrentVRSceneAppId;
  std::atomic<uint64_t> g_FocusedVROverlayMouse;
  std::atomic<uint64_t> g_FocusedVROverlayKeyboard;
-@@ -2944,6 +2946,24 @@
+@@ -3211,6 +3213,24 @@
  
  	uint64_t ulFocusCommitId = window_last_done_commit_id( pFocus->focusWindow );
  	uint64_t ulOverrideCommitId = window_last_done_commit_id( pFocus->overrideWindow );
@@ -34,17 +34,17 @@
  	// Combine the underlay and decoration commits so damage to any of them, or a change
  	// in the set itself, pushes a new frame.
  	uint64_t ulUnderlayCommitId = 0;
-@@ -2957,7 +2977,8 @@
- 	if ( ulFocusCommitId == s_ulLastFocusCommitId &&
- 	     ulOverrideCommitId == s_ulLastOverrideCommitId &&
- 	     ulUnderlayCommitId == s_ulLastUnderlayCommitId &&
--	     ulDecorationCommitId == s_ulLastDecorationCommitId )
-+	     ulDecorationCommitId == s_ulLastDecorationCommitId &&
+@@ -3227,7 +3247,8 @@
+ 	     ulDecorationCommitId == s_ulLastDecorationCommitId &&
+ 	     ulExternalOverlayState == s_ulLastExternalOverlayState &&
+ 	     ulOverlayCommitId == s_ulLastOverlayCommitId &&
+-	     uOverlayOpacity == s_uLastOverlayOpacity )
++	     uOverlayOpacity == s_uLastOverlayOpacity &&
 +	     !cursorChanged )
  		return;
  
  	s_ulLastFocusCommitId = ulFocusCommitId;
-@@ -3008,6 +3029,16 @@
+@@ -3320,6 +3341,16 @@
  				( cv_overlay_unmultiplied_alpha ? PaintWindowFlag::CoverageMode : 0 )  );
  	}
  

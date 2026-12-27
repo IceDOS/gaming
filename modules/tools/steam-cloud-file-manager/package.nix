@@ -47,7 +47,7 @@ rustPlatform.buildRustPackage {
 
   # steamworks-sys drops its bundled libsteam_api.so in its build-script OUT_DIR.
   postInstall = ''
-    install -Dm644 "$(find target -path "*/steamworks-sys-*/out/libsteam_api.so" -print -quit)" -t $out/lib
+    install -Dm644 "$(find target -path "*/steamworks-sys*/out/libsteam_api.so" -print -quit)" -t $out/lib
     mv $out/bin/SteamCloudFileManager $out/bin/steam-cloud-file-manager
     install -Dm644 assets/steam-cloud-file-manager.desktop -t $out/share/applications
     install -Dm644 assets/steam_cloud.svg \
